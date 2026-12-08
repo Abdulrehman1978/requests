@@ -473,8 +473,8 @@ class Session(SessionRedirectMixin):
         #: expired certificates, which will make your application vulnerable to
         #: man-in-the-middle (MitM) attacks.
         #: Only set this to `False` for testing.
-        #: If verify is set to a string, it must be the path to a CA bundle file
-        #: that will be used to verify the TLS certificate.
+        #: If verify is set to a string or path-like object, it must refer to a CA
+        #: bundle file that will be used to verify the TLS certificate.
         self.verify = True
 
         #: SSL client certificate default, if String, path to ssl client
@@ -605,8 +605,8 @@ class Session(SessionRedirectMixin):
         :param stream: (optional) whether to immediately download the response
             content. Defaults to ``False``.
         :param verify: (optional) Either a boolean, in which case it controls whether we verify
-            the server's TLS certificate, or a string, in which case it must be a path
-            to a CA bundle to use. Defaults to ``True``. When set to
+            the server's TLS certificate, or a string or path-like object referring to
+            a CA bundle to use. Defaults to ``True``. When set to
             ``False``, requests will accept any TLS certificate presented by
             the server, and will ignore hostname mismatches and/or expired
             certificates, which will make your application vulnerable to

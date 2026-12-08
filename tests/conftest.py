@@ -65,3 +65,28 @@ def nosan_server(tmp_path_factory):
 
     server.shutdown()
     server_thread.join()
+
+
+@pytest.fixture
+def https_server_with_ca(tmp_path_factory):
+    import trustme
+
+    tmpdir = tmp_path_factory.mktemp("pathlike-certs")
+    ca = trustme.CA()
+    server_cert = ca.issue_cert("localhost")
+    ca_bundle = str(tmpdir / "ca.pem")
+    ca.cert_pem.write_to_path(ca_bundle)
+    cert_and_key = str(tmpdir / "server.pem")
+    server_cert.private_key_and_cert_chain_pem.write_to_path(cert_and_key)
+
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(cert_and_key)
+    server = HTTPServer(("localhost", 0), SimpleHTTPRequestHandler)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    server_thread = threading.Thread(target=server.serve_forever)
+    server_thread.start()
+
+    yield "localhost", server.server_address[1], ca_bundle
+
+    server.shutdown()
+    server_thread.join()

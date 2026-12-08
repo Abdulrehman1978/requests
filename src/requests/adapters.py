@@ -84,7 +84,7 @@ DEFAULT_POOL_TIMEOUT = None
 
 def _urllib3_request_context(
     request: PreparedRequest,
-    verify: bool | str | None,
+    verify: _t.VerifyType | None,
     client_cert: tuple[str, str] | str | None,
     poolmanager: PoolManager,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -97,11 +97,12 @@ def _urllib3_request_context(
     cert_reqs = "CERT_REQUIRED"
     if verify is False:
         cert_reqs = "CERT_NONE"
-    elif isinstance(verify, str):
-        if not os.path.isdir(verify):
-            pool_kwargs["ca_certs"] = verify
+    elif isinstance(verify, (str, os.PathLike)):
+        verify_path = os.fspath(verify)
+        if not os.path.isdir(verify_path):
+            pool_kwargs["ca_certs"] = verify_path
         else:
-            pool_kwargs["ca_cert_dir"] = verify
+            pool_kwargs["ca_cert_dir"] = verify_path
     pool_kwargs["cert_reqs"] = cert_reqs
     if client_cert is not None:
         if isinstance(client_cert, tuple) and len(client_cert) == 2:
@@ -143,8 +144,8 @@ class BaseAdapter:
             read timeout) <timeouts>` tuple.
         :type timeout: float or tuple
         :param verify: (optional) Either a boolean, in which case it controls whether we verify
-            the server's TLS certificate, or a string, in which case it must be a path
-            to a CA bundle to use
+            the server's TLS certificate, or a string or path-like object referring to
+            a CA bundle to use
         :param cert: (optional) Any user-provided SSL certificate to be trusted.
         :param proxies: (optional) The proxies dictionary to apply to the request.
         """
@@ -314,8 +315,8 @@ class HTTPAdapter(BaseAdapter):
         :param conn: The urllib3 connection object associated with the cert.
         :param url: The requested URL.
         :param verify: Either a boolean, in which case it controls whether we verify
-            the server's TLS certificate, or a string, in which case it must be a path
-            to a CA bundle to use
+            the server's TLS certificate, or a string or path-like object referring to
+            a CA bundle to use
         :param cert: The SSL certificate to verify.
         """
         if url.lower().startswith("https") and verify:
@@ -323,7 +324,7 @@ class HTTPAdapter(BaseAdapter):
 
             # Allow self-specified cert location.
             if verify is not True:
-                cert_loc = verify
+                cert_loc = os.fspath(verify)
 
             if not cert_loc:
                 cert_loc = DEFAULT_CA_BUNDLE_PATH
@@ -437,8 +438,8 @@ class HTTPAdapter(BaseAdapter):
             :class:`~requests.models.PreparedRequest`
         :param verify:
             Either a boolean, in which case it controls whether
-            we verify the server's TLS certificate, or a string, in which case it
-            must be a path to a CA bundle to use.
+            we verify the server's TLS certificate, or a string or path-like object
+            referring to a CA bundle to use.
         :param cert:
             (optional) Any user-provided SSL certificate for client
             authentication (a.k.a., mTLS). This may be a string (i.e., just
@@ -468,8 +469,8 @@ class HTTPAdapter(BaseAdapter):
             over the connection.
         :param verify:
             Either a boolean, in which case it controls whether we verify the
-            server's TLS certificate, or a string, in which case it must be a
-            path to a CA bundle to use.
+            server's TLS certificate, or a string or path-like object referring to
+            a CA bundle to use.
         :param proxies:
             (optional) The proxies dictionary to apply to the request.
         :param cert:
@@ -649,8 +650,8 @@ class HTTPAdapter(BaseAdapter):
             read timeout) <timeouts>` tuple.
         :type timeout: float or tuple or urllib3 Timeout object
         :param verify: (optional) Either a boolean, in which case it controls whether
-            we verify the server's TLS certificate, or a string, in which case it
-            must be a path to a CA bundle to use
+            we verify the server's TLS certificate, or a string or path-like object
+            referring to a CA bundle to use
         :param cert: (optional) Any user-provided SSL certificate to be trusted.
         :param proxies: (optional) The proxies dictionary to apply to the request.
         :rtype: requests.Response

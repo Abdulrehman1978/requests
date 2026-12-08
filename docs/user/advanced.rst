@@ -223,7 +223,8 @@ I don't have SSL setup on this domain, so it throws an exception. Excellent. Git
     >>> requests.get('https://github.com')
     <Response [200]>
 
-You can pass ``verify`` the path to a CA_BUNDLE file or directory with certificates of trusted CAs::
+You can pass ``verify`` a string or path-like object (such as ``pathlib.Path``) referring
+to a CA_BUNDLE file or directory with certificates of trusted CAs::
 
     >>> requests.get('https://github.com', verify='/path/to/certfile')
 

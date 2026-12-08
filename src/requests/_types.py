@@ -54,6 +54,7 @@ def is_prepared(request: PreparedRequest) -> TypeIs[_ValidatedRequest]:
 
 if TYPE_CHECKING:
     from http.cookiejar import CookieJar
+    from os import PathLike
     from typing import TypeAlias, TypedDict
 
     from typing_extensions import (
@@ -140,7 +141,7 @@ if TYPE_CHECKING:
     TimeoutType: TypeAlias = float | tuple[float | None, float | None] | None
     ProxiesType: TypeAlias = MutableMapping[str, str]
     HooksType: TypeAlias = dict[str, list[HookType]] | None
-    VerifyType: TypeAlias = bool | str
+    VerifyType: TypeAlias = bool | str | PathLike[str]
     CertType: TypeAlias = str | tuple[str, str] | None
     JsonType: TypeAlias = (
         None

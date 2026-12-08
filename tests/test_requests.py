@@ -10,6 +10,7 @@ import re
 import tempfile
 import threading
 import warnings
+from pathlib import Path
 from unittest import mock
 
 import pytest
@@ -965,6 +966,13 @@ class TestRequests:
 
     def test_pyopenssl_redirect(self, httpbin_secure, httpbin_ca_bundle):
         requests.get(httpbin_secure("status", "301"), verify=httpbin_ca_bundle)
+
+    def test_pathlike_ca_certificate_path(self, https_server_with_ca):
+        host, port, ca_bundle = https_server_with_ca
+        response = requests.get(
+            f"https://{host}:{port}", verify=Path(ca_bundle), timeout=5
+        )
+        assert response.status_code == 200
 
     def test_invalid_ca_certificate_path(self, httpbin_secure):
         INVALID_PATH = "/garbage"
