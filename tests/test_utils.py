@@ -645,6 +645,12 @@ def test__parse_content_type_header(value, expected):
             "utf-8",
         ),
         (CaseInsensitiveDict({"content-type": "text/plain"}), "ISO-8859-1"),
+        (CaseInsensitiveDict({"content-type": "TEXT/PLAIN"}), "ISO-8859-1"),
+        (CaseInsensitiveDict({"content-type": "application/json"}), "utf-8"),
+        (CaseInsensitiveDict({"content-type": "APPLICATION/JSON"}), "utf-8"),
+        (CaseInsensitiveDict({"content-type": "application/vnd.context+xml"}), None),
+        (CaseInsensitiveDict({"content-type": "application/x-context"}), None),
+        (CaseInsensitiveDict({"content-type": "application/jsonx"}), None),
         (
             CaseInsensitiveDict({"content-type": "text/html; charset"}),
             "ISO-8859-1",
