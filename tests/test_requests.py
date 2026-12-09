@@ -10,6 +10,7 @@ import re
 import tempfile
 import threading
 import warnings
+from pathlib import Path
 from unittest import mock
 
 import pytest
@@ -17,7 +18,7 @@ import urllib3
 from urllib3.util import Timeout as Urllib3Timeout
 
 import requests
-from requests.adapters import HTTPAdapter
+from requests.adapters import HTTPAdapter, _urllib3_request_context
 from requests.auth import HTTPDigestAuth, _basic_auth_str
 from requests.compat import (
     JSONDecodeError,
@@ -82,6 +83,27 @@ except AttributeError:
 
 
 class TestRequests:
+    def test_pathlike_verify_directory_uses_ca_cert_dir(self):
+        request = requests.Request("GET", "https://example.com").prepare()
+        adapter = HTTPAdapter()
+
+        _, pool_kwargs = _urllib3_request_context(
+            request, Path.cwd(), None, adapter.poolmanager
+        )
+
+        assert pool_kwargs["ca_cert_dir"] == str(Path.cwd())
+
+    def test_pathlike_verify_file_uses_ca_certs(self):
+        request = requests.Request("GET", "https://example.com").prepare()
+        adapter = HTTPAdapter()
+        ca_bundle = Path.cwd() / "ca-bundle.pem"
+
+        _, pool_kwargs = _urllib3_request_context(
+            request, ca_bundle, None, adapter.poolmanager
+        )
+
+        assert pool_kwargs["ca_certs"] == str(ca_bundle)
+
     digest_auth_algo = ("MD5", "SHA-256", "SHA-512")
 
     def test_entry_points(self):

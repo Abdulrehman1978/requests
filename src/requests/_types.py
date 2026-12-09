@@ -9,6 +9,7 @@ by external code.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable, Iterable, Mapping, MutableMapping, Sequence
 from typing import (
     TYPE_CHECKING,
@@ -140,7 +141,7 @@ if TYPE_CHECKING:
     TimeoutType: TypeAlias = float | tuple[float | None, float | None] | None
     ProxiesType: TypeAlias = MutableMapping[str, str]
     HooksType: TypeAlias = dict[str, list[HookType]] | None
-    VerifyType: TypeAlias = bool | str
+    VerifyType: TypeAlias = bool | str | os.PathLike[str]
     CertType: TypeAlias = str | tuple[str, str] | None
     JsonType: TypeAlias = (
         None

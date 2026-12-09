@@ -84,7 +84,7 @@ DEFAULT_POOL_TIMEOUT = None
 
 def _urllib3_request_context(
     request: PreparedRequest,
-    verify: bool | str | None,
+    verify: bool | str | os.PathLike[str] | None,
     client_cert: tuple[str, str] | str | None,
     poolmanager: PoolManager,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -97,11 +97,12 @@ def _urllib3_request_context(
     cert_reqs = "CERT_REQUIRED"
     if verify is False:
         cert_reqs = "CERT_NONE"
-    elif isinstance(verify, str):
-        if not os.path.isdir(verify):
-            pool_kwargs["ca_certs"] = verify
+    elif isinstance(verify, (str, os.PathLike)):
+        verify_path = os.fspath(verify)
+        if not os.path.isdir(verify_path):
+            pool_kwargs["ca_certs"] = verify_path
         else:
-            pool_kwargs["ca_cert_dir"] = verify
+            pool_kwargs["ca_cert_dir"] = verify_path
     pool_kwargs["cert_reqs"] = cert_reqs
     if client_cert is not None:
         if isinstance(client_cert, tuple) and len(client_cert) == 2:
